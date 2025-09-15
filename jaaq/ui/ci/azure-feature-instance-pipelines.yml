@@ -1,0 +1,760 @@
+name: Feature Instance Tests
+
+trigger: none
+      
+pool:
+  vmImage: windows-latest
+
+variables:
+  - group: Login-data-feature-instance
+
+stages:
+  - stage: test
+    displayName: Run E2E tests
+    jobs:
+      - job: GenerateAccounts
+        displayName: Generate Accounts
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: "20.x"
+            displayName: "Install Node.js"
+
+          - script: |
+              npm ci
+            displayName: "Install dependencies"
+
+          - script: |
+              npx playwright install --with-deps
+            displayName: "Install Playwright Browsers"
+
+          - script: |
+              echo $(AZURE_DEVOPS_PAT) | az devops login --organization https://dev.azure.com/JAAQ123
+              npx playwright test GlobalSetup.spec.ts --project=firefox -g "Register_new_account_website_with_organization"
+            displayName: "Generate account with org"
+            env:
+              CI: 'true'
+              AZURE_DEVOPS_PAT: $(AZURE_DEVOPS_PAT)
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Register_with_org
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()    
+          - script: |
+              echo $(AZURE_DEVOPS_PAT) | az devops login --organization https://dev.azure.com/JAAQ123
+              npx playwright test GlobalSetup.spec.ts --project=firefox -g "Register_new_account_website_without_organization"
+            displayName: "Generate account without org"
+            env:
+              CI: 'true'
+              AZURE_DEVOPS_PAT: $(AZURE_DEVOPS_PAT) 
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Register_without_org
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()
+
+      - job: Run_Tests_FireFox
+        dependsOn: GenerateAccounts
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: "20.x"
+            displayName: "Install Node.js"
+
+          - script: |
+              npm ci
+            displayName: "Install dependencies"
+
+          - script: |
+              npx playwright install --with-deps
+            displayName: "Install Playwright Browsers" 
+
+
+          - script: |
+              npx playwright test Login.spec.ts --project=firefox
+            displayName: "Run Login Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Firefox_Login
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()   
+
+          - script: |
+              npx playwright test Registration.spec.ts --project=firefox
+            displayName: "Run Registration Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Firefox_Registration
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()   
+
+          - script: |
+              npx playwright test Navigation.spec.ts --project=firefox
+            displayName: "Run Navigation Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Firefox_Navigation
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()   
+
+          - script: |
+              npx playwright test FooterNavigation.spec.ts --project=firefox
+            displayName: "Run Footer Navigation Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Firefox_FooterNavigation
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()   
+
+          - script: |
+              npx playwright test HtmlVideoPlayer.spec.ts --project=firefox
+            displayName: "Run Html Video Player Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Firefox_HTML_player
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()   
+
+          - script: |
+              npx playwright test ConversationVideoPlayer.spec.ts --project=firefox
+            displayName: "Run Conversation Video Player Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Firefox_Conversation_Video
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()   
+
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Firefox
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()  
+
+      - job: Run_Tests_Chrome
+        dependsOn: GenerateAccounts
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: "20.x"
+            displayName: "Install Node.js"
+
+          - script: |
+              npm ci
+            displayName: "Install dependencies"
+
+          - script: |
+              npx playwright install --with-deps
+            displayName: "Install Playwright Browsers" 
+
+
+          - script: |
+              npx playwright test Login.spec.ts --project=Google_Chrome
+            displayName: "Run Login Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - script: |
+              npx playwright test Registration.spec.ts --project=Google_Chrome
+            displayName: "Run Registration Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - script: |
+              npx playwright test Navigation.spec.ts --project=Google_Chrome
+            displayName: "Run Navigation Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - script: |
+              npx playwright test FooterNavigation.spec.ts --project=Google_Chrome
+            displayName: "Run Footer Navigation Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - script: |
+              npx playwright test HtmlVideoPlayer.spec.ts --project=Google_Chrome
+            displayName: "Run Html Video Player Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - script: |
+              npx playwright test ConversationVideoPlayer.spec.ts --project=Google_Chrome
+            displayName: "Run Conversation Video Player Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Chrome
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()  
+
+
+      - job: Run_Tests_Chrome_Mobile
+        dependsOn: GenerateAccounts
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: "20.x"
+            displayName: "Install Node.js"
+
+          - script: |
+              npm ci
+            displayName: "Install dependencies"
+
+          - script: |
+              npx playwright install --with-deps
+            displayName: "Install Playwright Browsers" 
+
+
+          - script: |
+              npx playwright test Login.spec.ts --project=Mobile_Chrome
+            displayName: "Run Login Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - script: |
+              npx playwright test Registration.spec.ts --project=Mobile_Chrome
+            displayName: "Run Registration Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - script: |
+              npx playwright test Navigation.spec.ts --project=Mobile_Chrome
+            displayName: "Run Navigation Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - script: |
+              npx playwright test FooterNavigation.spec.ts --project=Mobile_Chrome
+            displayName: "Run Footer Navigation Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - script: |
+              npx playwright test HtmlVideoPlayer.spec.ts --project=Mobile_Chrome
+            displayName: "Run Html Video Player Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - script: |
+              npx playwright test ConversationVideoPlayer.spec.ts --project=Mobile_Chrome
+            displayName: "Run Conversation Video Player Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Chrome_Mobile
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()  
+
+      - job: Run_Tests_Webkit
+        dependsOn: GenerateAccounts
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: "20.x"
+            displayName: "Install Node.js"
+
+          - script: |
+              npm ci
+            displayName: "Install dependencies"
+
+          - script: |
+              npx playwright install --with-deps
+            displayName: "Install Playwright Browsers" 
+
+
+          - script: |
+              npx playwright test Login.spec.ts --project=webkit
+            displayName: "Run Login Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - script: |
+              npx playwright test Registration.spec.ts --project=webkit
+            displayName: "Run Registration Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - script: |
+              npx playwright test Navigation.spec.ts --project=webkit
+            displayName: "Run Navigation Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - script: |
+              npx playwright test FooterNavigation.spec.ts --project=webkit
+            displayName: "Run Footer Navigation Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Webkit
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()  
+
+      - job: Run_Tests_Webkit_Mobile
+        dependsOn: GenerateAccounts
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: "20.x"
+            displayName: "Install Node.js"
+
+          - script: |
+              npm ci
+            displayName: "Install dependencies"
+
+          - script: |
+              npx playwright install --with-deps
+            displayName: "Install Playwright Browsers" 
+
+
+          - script: |
+              npx playwright test Login.spec.ts --project=Mobile_WebKit
+            displayName: "Run Login Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - script: |
+              npx playwright test Registration.spec.ts --project=Mobile_WebKit
+            displayName: "Run Registration Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - script: |
+              npx playwright test Navigation.spec.ts --project=Mobile_WebKit
+            displayName: "Run Navigation Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - script: |
+              npx playwright test FooterNavigation.spec.ts --project=Mobile_WebKit
+            displayName: "Run Footer Navigation Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+    
+
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Webkit_Mobile
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()

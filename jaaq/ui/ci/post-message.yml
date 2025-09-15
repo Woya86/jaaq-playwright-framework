@@ -1,0 +1,99 @@
+name: postMessage API Tests
+
+trigger: none
+    
+schedules:
+  - cron: "0 6,14 * * 0-3,5-6" 
+    displayName: Scheduled run for E2E tests
+    branches:
+      include: [ main ] 
+    always: true 
+
+  - cron: "0 14 * * 4"
+    displayName: Scheduled run for E2E tests (Thursday at 2 PM only)
+    branches:
+      include: [ main ]
+    always: true  
+
+pool:
+  vmImage: windows-latest
+
+variables:
+  - group: Login-data
+
+stages:
+  - stage: test
+    displayName: Run postMessageAPI tests
+    jobs:
+      - job: GenerateAccounts
+        displayName: Generate Accounts
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: "22.x"
+            displayName: "Install Node.js"
+
+          - script: |
+              npm ci
+            displayName: "Install dependencies"
+
+          - script: |
+              npx playwright install chromium
+            displayName: "Install Playwright Browsers Chrome"
+
+          - script: |
+              echo $(AZURE_DEVOPS_PAT) | az devops login --organization https://dev.azure.com/JAAQ123
+              npx playwright test global-setup.spec.ts --project=Google_Chrome_no_dep -g "Register_new_account_website_without_organization"
+            displayName: "Generate account without org"
+            env:
+              CI: 'true'
+              AZURE_DEVOPS_PAT: $(AZURE_DEVOPS_PAT) 
+
+      - job: Run_Post_Message_API_Tests_Chrome
+        dependsOn: GenerateAccounts
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: "22.x"
+            displayName: "Install Node.js"
+
+          - script: |
+              npm ci
+            displayName: "Install dependencies"
+
+          - script: |
+              npx playwright install firefox --with-deps
+            displayName: "Install Playwright Browsers FireFox"  
+
+          - script: |
+              npx playwright install chromium --with-deps
+            displayName: "Install Playwright Browsers Chrome"    
+
+          - script: |
+              npx playwright test post-message-api.spec.ts --project=firefox
+            displayName: "Run PostMessageApi Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              organizationId: $(organizationId)
+              ssoMicrosoftPassword: $(ssoMicrosoftPassword)
+              ssoMicrosoftUserName: $(ssoMicrosoftUserName)
+              ssoOktaPassword: $(ssoOktaPassword)
+              ssoOktaUserName: $(ssoOktaUserName)
+              withOrganizationOrganizationURL: $(withOrganizationOrganizationURL)
+              withOrganizationPassword: $(withOrganizationPassword)
+              withOrganizationRootURL: $(withOrganizationRootURL)
+              withOrganizationUserName: $(withOrganizationUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+         
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()

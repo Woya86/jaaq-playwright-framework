@@ -1,0 +1,54 @@
+name: Databox Status
+
+trigger: none
+
+schedules:
+  - cron: '0 6 * * 0-3,5-6'
+    displayName: Scheduled run for E2E tests
+    branches:
+      include: [main]
+    always: true
+
+  - cron: '30 8 * * 4'
+    displayName: Scheduled run for E2E tests
+    branches:
+      include: [main]
+    always: true
+
+pool:
+  vmImage: windows-latest
+
+variables:
+  - group: Login-data
+
+stages:
+  - stage: test
+    displayName: Databox Analysis
+    jobs:
+      - job: Databox
+        timeoutInMinutes: 120
+        displayName: DataboxAnalysis
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '20.x'
+            displayName: 'Install Node.js'
+
+          - script: |
+              npm ci
+            displayName: 'Install dependencies'
+
+          - script: |
+              npx playwright install chromium
+            displayName: 'Install Playwright Browsers'
+
+          - script: |
+              npx playwright test data-box.spec.ts --project=Google_Chrome_no_dep
+            displayName: 'Databoard analysis'
+            env:
+              CI: 'true'
+              adminUserName: $(adminUserName)
+              adminPassword: $(adminPassword)
+          - powershell: |
+              ./send_report.ps1
+            displayName: 'Send report to Slack'

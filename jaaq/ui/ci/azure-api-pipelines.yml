@@ -1,0 +1,46 @@
+name: API Tests
+
+trigger: none
+
+schedules:
+  - cron: "0 6,14 * * 0-3,5-6" 
+    displayName: Scheduled run for E2E tests
+    branches:
+      include: [ main ] 
+    always: true 
+
+  - cron: "0 14 * * 4"
+    displayName: Scheduled run for E2E tests (Thursday at 2 PM only)
+    branches:
+      include: [ main ]
+    always: true 
+
+pool:
+  vmImage: windows-latest
+
+parameters:
+  - name: testTag
+    displayName: 'Select Test Tag'
+    type: string
+    default: '@e2e'
+    values:
+      - '@e2e'
+      - '@smoke'
+      - '@regression'
+
+jobs:
+- job: 'Run_API_Tests'
+  displayName: 'Run API Tests with Selected Tag'
+  steps:
+    - task: NodeTool@0
+      inputs:
+        versionSpec: '20.x'
+      displayName: 'Install Node.js'
+
+    - script: |
+        npm install
+      displayName: 'Install dependencies'
+
+    - script: |
+        npx playwright test --project=API --grep "${{ parameters.testTag }}"
+      displayName: 'Run Playwright API tests with selected tag'

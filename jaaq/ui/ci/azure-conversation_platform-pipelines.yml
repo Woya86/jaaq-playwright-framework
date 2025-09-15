@@ -1,0 +1,222 @@
+name: Conversation Platform Tests
+
+trigger: none
+
+schedules:
+  - cron: "0 6,14 * * 0-3,5-6" 
+    displayName: Scheduled run for E2E tests
+    branches:
+      include: [ main ] 
+    always: true 
+
+  - cron: "0 14 * * 4"
+    displayName: Scheduled run for E2E tests (Thursday at 2 PM only)
+    branches:
+      include: [ main ]
+    always: true 
+
+pool:
+  vmImage: windows-latest
+
+variables:
+  - group: Login-data
+
+stages:
+  - stage: test
+    displayName: Run E2E tests Conversation BO
+    jobs:
+      - job: Run_Tests_Google_Chrome
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: "20.x"
+            displayName: "Install Node.js"
+
+          - script: |
+              tzutil /s "Central Europe Standard Time"
+            displayName: "Set Timezone to Belgrade"  
+
+          - script: |
+              npm ci
+            displayName: "Install dependencies"
+
+          - script: |
+              npx playwright install chromium
+            displayName: "Install Playwright Browsers" 
+
+
+          - script: |
+              npx playwright test conversation-platform-create-new.spec.ts --project=Google_Chrome_No_Retry_no_dep
+            displayName: "Create new conversation Test"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+            continueOnError: false
+
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Create
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()
+
+          - script: |
+              npx playwright test conversation-platform-add-usage.spec.ts --project=Google_Chrome_No_Retry_no_dep
+            displayName: "Add usages"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+            continueOnError: true
+
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Usage
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()  
+
+          # - script: |
+          #     npx playwright test cms-publish-conversation.spec.ts --project=Google_Chrome_No_Retry_no_dep
+          #   displayName: "Publish to website Test"
+          #   env:
+          #     CI: 'true'
+          #     adminPassword: $(adminPassword)
+          #     adminUserName: $(adminUserName)
+          #   continueOnError: true
+
+          # - task: PublishPipelineArtifact@1
+          #   inputs:
+          #     targetPath: playwright-report
+          #     artifact: playwright-report_Publish
+          #     publishLocation: 'pipeline'
+          #   condition: succeededOrFailed()   
+
+          - script: |
+              npx playwright test conversation-platform-add-references.spec.ts --project=Google_Chrome_no_dep
+            displayName: "Add references"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          # - script: |
+          #     npx playwright test verify-published-conversation-on-website.spec.ts --project=Google_Chrome_no_dep
+          #   displayName: "Verify conversation on website Test"
+          #   env:
+          #     CI: 'true'
+          #     adminPassword: $(adminPassword)
+          #     adminUserName: $(adminUserName)
+          #     withoutOrganizationPassword: $(withoutOrganizationPassword)
+          #     withoutOrganizationURL: $(withoutOrganizationURL)
+          #     withoutOrganizationUserName: $(withoutOrganizationUserName)
+          #   continueOnError: true
+
+          # - task: PublishPipelineArtifact@1
+          #   inputs:
+          #     targetPath: playwright-report
+          #     artifact: playwright-report_Verify
+          #     publishLocation: 'pipeline'
+          #   condition: succeededOrFailed()
+
+          - script: |
+              npx playwright test conversation-platform-edit-conversation.spec.ts --project=Google_Chrome_no_dep
+            displayName: "Edit conversation"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Edit
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()  
+
+          - script: |
+              npx playwright test conversation-platform-edit-usage.spec.ts --project=Google_Chrome_no_dep
+            displayName: "Add usage on edit"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Edit_Usage
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()  
+
+          # - script: |
+          #     npx playwright test verify-published-conversation-on-website.spec.ts --project=Google_Chrome_no_dep
+          #   displayName: "Verify edited conversation on website Test"
+          #   env:
+          #     CI: 'true'
+          #     adminPassword: $(adminPassword)
+          #     adminUserName: $(adminUserName)
+          #     withoutOrganizationPassword: $(withoutOrganizationPassword)
+          #     withoutOrganizationURL: $(withoutOrganizationURL)
+          #     withoutOrganizationUserName: $(withoutOrganizationUserName)
+          #   continueOnError: true
+
+          # - task: PublishPipelineArtifact@1
+          #   inputs:
+          #     targetPath: playwright-report
+          #     artifact: playwright-report_Verify_Edited_Website
+          #     publishLocation: 'pipeline'
+          #   condition: succeededOrFailed()   
+          
+          - script: |
+              npx playwright test conversation-platform-delete-usage.spec.ts --project=Google_Chrome_no_dep
+            displayName: "Verify delete usage"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Verify_Delete_Usage
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()     
+
+          - script: |
+              npx playwright test conversation-platform-delete-conversation.spec.ts --project=Google_Chrome_no_dep
+            displayName: "Verify delete conversation"
+            env:
+              CI: 'true'
+              adminPassword: $(adminPassword)
+              adminUserName: $(adminUserName)
+              withoutOrganizationPassword: $(withoutOrganizationPassword)
+              withoutOrganizationURL: $(withoutOrganizationURL)
+              withoutOrganizationUserName: $(withoutOrganizationUserName)
+            continueOnError: true
+
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Verify_Delete
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()         
+
+          

@@ -1,0 +1,119 @@
+{
+  "cookies": [
+    {
+      "name": ".AspNetCore.Identity.Application",
+      "value": "CfDJ8EhS-4EqNCNDsEX9pD1NNiCOU5318VzuBoiLLIRtU4jKN_CFps2LEn94pxMEnqarRWzEf2r0wcEhWVXRNdrXK9-2Doum5PnUAUT4dBuJDCFouR46exGE4gDZ6ageW_hQI2qEk13P26uP9huWTdzRSvirSRZdQ27U6EYRW9VjjFTCT_cEs6uDj75xhPj-jC2ylhf-QfAgJ27ESeOrmYYRqe6bL_obTD7sELPCiZhPoJFCUYcomm0qPQnpE8_j5_5Via8VYQr33FmvoslyhJ-vHisJL4gkeZ-dGcli-AB0p8tFgO_nBJnFS5vYM0qDrWih-jmi4usU5PsUAA48zK3I2qPfJHjD6orB0E5X5hhndjw9ROtOtTTopXK2fyVtO9_RwIY_KZ92QlT2Ias019z7kz_CMbYew_9inMZnT5HgK8JtU8chN7uLPEuZZmVXjfiVNHIDDDzk3WTHxqs8jB0KoH9AxMA7GYOKDYEXw9HK6_K-JjGGI8rlhVCKGn4ghDY-GtAkh3YiCayoRiFPRi4nTK9YwwZ5LCHx0FCN7CMmO4cBbCnUaVQAlVPjJ8p1TJ64GJMD_p2V7A_01KuVxriYhg-onx8y4P_IBGOYUChrB11wk3E2qbJ2dcSK60hd0qsNpS-TjT81YGaVyqLWJBhtphQlMOIdI3bkIpFrGZm_i0or0rtQl2Xwj5X-2ZfC3KgOcNDtfRAIMOpPfhZU2UbfaKCZrwRW0s2jRvgD63TS5GOGM4PRqoWLJQTChZKiYIWJBZAIQ-ScZ7hB3ToMEZDoRjlMpOiS5x1XNLFI4WZOPV8c1_0-Nc_mVMq3p6NMKSUzxsHO_5-T-K1eexmZAFs7-TJFM7Ocq4PXUp8xAQzKZGke",
+      "domain": "stage-portal.stage.jaaq.org",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "refreshToken",
+      "value": "NTnsiBa7bqYxzyteo0g3XptHwWeYeQ2TIyBVzbJ7q30%3D",
+      "domain": "stage-portal.stage.jaaq.org",
+      "path": "/",
+      "expires": 1744351341.256422,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "jaaqAppUserToken",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjI4Njk2IiwiamFhcS9jdXN0b20vY2xhaW1zL21lbWJlcmtleSI6Ijk2OTM3M2NiLTllZTEtNGUzZC1hMWNhLTRlMWZmZTdiMDg0MSIsImh0dHA6Ly9zY2hlbWFzLnhtbHNvYXAub3JnL3dzLzIwMDUvMDUvaWRlbnRpdHkvY2xhaW1zL25hbWUiOiJUZXN0TmFtZSBUZXN0TGFzdE5hbWUiLCJqYWFxL2N1c3RvbS9jbGFpbXMvc2l0ZSI6IjEyZmZjNzk4LWVhZDAtNGQ2NS1iMGY4LTU5NzMzYTE2YzM3NSIsImphYXEvY3VzdG9tL2NsYWltcy9saWNlbnNla2V5IjoiNGNkNzk2MTgtNGI1OC00NzEzLTg1MjEtMTYyZTY3MmQ2YWZkIiwiamFhcS9jdXN0b20vY2xhaW1zL2F1dGhlbnRpY2F0aW9udHlwZSI6ImxvY2FsQXV0aCIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IlVzZXIiLCJhdWQiOiJodHRwczovL3N0YWdlLXdlYnNpdGUuc3RhZ2UuamFhcS5vcmciLCJleHAiOjE3NDQyNjg1NDEsImlzcyI6Imh0dHBzOi8vc3RhZ2UtcG9ydGFsLnN0YWdlLmphYXEub3JnIn0.xDcdCgQ8wfK_QrrOn3FU-d1FTdkSwq6zRzBpsVPAEfQ",
+      "domain": "vega.stage.jaaq.org",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "jaaqAppUserTokenPK",
+      "value": "undefined",
+      "domain": "vega.stage.jaaq.org",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_fbp",
+      "value": "fb.1.1744264941449.714514943121385407",
+      "domain": ".jaaq.org",
+      "path": "/",
+      "expires": 1752040941,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_ttp",
+      "value": "2vWdoqsN6E8bMXmNOGdNgcdsN5Z",
+      "domain": ".tiktok.com",
+      "path": "/",
+      "expires": 1752040941.603281,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "_tt_enable_cookie",
+      "value": "1",
+      "domain": ".jaaq.org",
+      "path": "/",
+      "expires": 1752040941,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_ttp",
+      "value": "01JRF4NM5H2Y89X2HY5MZESB6E_.tt.1",
+      "domain": ".jaaq.org",
+      "path": "/",
+      "expires": 1752040941,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "ttcsid",
+      "value": "1744264941749.1.1744264941749",
+      "domain": ".jaaq.org",
+      "path": "/",
+      "expires": 1752040941,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "ttcsid_CE0D4L3C77UDDKL3IUHG",
+      "value": "1744264941748.1.1744264941984",
+      "domain": ".jaaq.org",
+      "path": "/",
+      "expires": 1752040941,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "https://vega.stage.jaaq.org",
+      "localStorage": [
+        {
+          "name": "lastExternalReferrer",
+          "value": "empty"
+        },
+        {
+          "name": "lastExternalReferrerTime",
+          "value": "1744264941436"
+        }
+      ]
+    }
+  ]
+}

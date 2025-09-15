@@ -1,0 +1,186 @@
+name: CMS Tests
+
+trigger: none
+
+schedules:
+  - cron: "0 6,14 * * 0-3,5-6" 
+    displayName: Scheduled run for E2E tests
+    branches:
+      include: [ main ] 
+    always: true 
+
+  - cron: "0 14 * * 4"
+    displayName: Scheduled run for E2E tests (Thursday at 2 PM only)
+    branches:
+      include: [ main ]
+    always: true  
+
+pool:
+  vmImage: windows-latest
+
+variables:
+  - group: Login-data
+
+stages:
+  - stage: test
+    displayName: Cms_tests
+    jobs:
+      - job: Cms_tests
+        displayName: Cms tests
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: "20.x"
+            displayName: "Install Node.js"
+
+          - script: |
+              npm ci
+            displayName: "Install dependencies"
+
+          - script: |
+              npx playwright install chromium
+            displayName: "Install Playwright Browsers"
+
+          - script: |
+              npx playwright test cms-setup.spec.ts --project=Google_Chrome_no_dep 
+            displayName: "Cms Clone website tests"
+            env:
+              CI: 'true'
+              adminUserName: $(adminUserName)    
+              adminPassword: $(adminPassword)
+            continueOnError: true 
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Clone
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()     
+
+          - script: |
+              npx playwright test cms-general-info.spec.ts --project=Google_Chrome_no_dep  
+            displayName: "Cms General info tests"
+            env:
+              CI: 'true'
+              adminUserName: $(adminUserName)    
+              adminPassword: $(adminPassword)
+            continueOnError: true 
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_General_Info
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()     
+
+          - script: |
+              npx playwright test cms-theme-settings.spec.ts --project=Google_Chrome_no_dep  
+            displayName: "Cms theme settings tests"
+            env:
+              CI: 'true'
+              adminUserName: $(adminUserName)    
+              adminPassword: $(adminPassword) 
+            continueOnError: true 
+
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Theme
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()  
+
+          - script: |
+              npx playwright test cms-header-settings.spec.ts --project=Google_Chrome_no_dep 
+            displayName: "Cms header tests"
+            env:
+              CI: 'true'
+              adminUserName: $(adminUserName)    
+              adminPassword: $(adminPassword) 
+            continueOnError: true   
+
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Header
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed() 
+
+          - script: |
+              npx playwright test cms-disclaimer-settings.spec.ts --project=Google_Chrome_no_dep 
+            displayName: "Cms disclaimer tests"
+            env:
+              CI: 'true'
+              adminUserName: $(adminUserName)    
+              adminPassword: $(adminPassword) 
+            continueOnError: true   
+
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Disclaimer
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed() 
+
+          - script: |
+              npx playwright test cms-newsletter-settings.spec.ts --project=Google_Chrome_no_dep 
+            displayName: "Cms newsletter tests"
+            env:
+              CI: 'true'
+              adminUserName: $(adminUserName)    
+              adminPassword: $(adminPassword) 
+            continueOnError: true   
+
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Newsletter
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()
+
+          - script: |
+              npx playwright test cms-add-new-pages.spec.ts --project=Google_Chrome_No_Retry_no_dep 
+            displayName: "Cms add new pages tests"
+            env:
+              CI: 'true'
+              adminUserName: $(adminUserName)    
+              adminPassword: $(adminPassword) 
+            continueOnError: true   
+
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_addNewPages
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed() 
+
+          - script: |
+              npx playwright test cms-add-new-creator-page.spec.ts --project=Google_Chrome_No_Retry_no_dep 
+            displayName: "Cms add new creator page"
+            env:
+              CI: 'true'
+              adminUserName: $(adminUserName)    
+              adminPassword: $(adminPassword) 
+            continueOnError: true   
+
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_AddCreator
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()                              
+
+          - script: |
+              npx playwright test cms-delete.spec.ts --project=Google_Chrome_No_Retry_no_dep 
+            displayName: "Cms Delete"
+            env:
+              CI: 'true'
+              adminUserName: $(adminUserName)    
+              adminPassword: $(adminPassword) 
+            continueOnError: true   
+
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: playwright-report
+              artifact: playwright-report_Delete
+              publishLocation: 'pipeline'
+            condition: succeededOrFailed()
+
+                   
